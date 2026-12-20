@@ -1,31 +1,39 @@
-# Cinderia LAN
+# Cinderia 區網直連 v2
 
-[下載 Windows 安裝包](./Cinderia-LAN-27486982.zip) · [安裝程式原始碼](Install.cs) · [直連面板原始碼](Direct.cs)
+適用於 Windows 的 Steam `coop_beta`，Build **27486982**。雙方都需要自己的遊戲。這是非官方補丁，請先備份存檔。
 
-Cinderia 區網直連補丁  |  Windows  |  coop_beta 27486982
+| 角色 | 直接下載 ZIP | 解壓縮後開啟 |
+| --- | --- | --- |
+| 加入朋友的房間 | [朋友免安裝版 v2](https://raw.githubusercontent.com/owoak47/Cinderia-LAN/main/Cinderia-Guest-v2.zip) | `Join.exe` |
+| 開房或加入 | [房主版 v2](https://raw.githubusercontent.com/owoak47/Cinderia-LAN/main/Cinderia-Host-v2.zip) | `LAN.exe` |
 
-兩台電腦都要安裝。這是非官方修改，建議先備份存檔。
-保留遊戲原有啟動和 Steam 授權流程。此模式以 KCP 直接連線，無須透過 Steam 大廳邀請。未測試完全離線啟動與雙機遊玩。
+只需下載其中一份，完整解壓縮至遊戲資料夾以外。舊檔 `Cinderia-LAN-27486982.zip` 為 v1，不支援自動搜尋。兩份 v2 工具均未簽章，若遭系統攔截，請保留警示資訊並停止執行，勿停用防護。
 
-## 安裝
-1. 關閉遊戲，將 ZIP 完整解壓縮到遊戲目錄以外的資料夾。
-2. 開啟 Anaconda Prompt，將解壓後的 LAN.exe 拖入視窗，按 Enter。
-3. 出現提示後，將含有 Cinderia.exe 的 Cinderia 資料夾拖入視窗，再按 Enter。
-4. 顯示 Installed 即完成。若顯示 Unsupported version，請先確認兩台的遊戲版本。補丁只接受指定版本的原始檔。
+## 房主
 
-## 遊玩
-雙方各自正常進入遊戲，留在基地，先不要進入關卡、建立 Steam 房間或加入其他人的隊伍。
-房主按 F8，確認 Local IP 和 Host UDP，按 Host 開放 120 秒。只在信任的區網使用，沒有房間密碼，同一網段第一個連入的玩家會占用名額。按 Close LAN 可提前停止等待。F8 或 X 只是隱藏面板。
-另一人按 F8，在 Host IPv4 輸入房主目前的位址，UDP port 填房主顯示的數字（預設 7777），按 Join。F8 關閉面板。
-請使用同一個有 IPv4 閘道的私有網段。訪客 Wi-Fi 可能隔離裝置。若面板沒有 IP，請確認網路設定。不要關閉防火牆或設定對外轉發。
-切換連線會離開目前的單人場次。若連線失敗，請重新進入基地後重試。
+1. 關閉遊戲，執行 `LAN.exe`，輸入或拖入含有 `Cinderia.exe` 的資料夾，按 Enter。看到 `Installed` 或 `Updated` 即完成。可直接從本專案 v1 更新。
+2. 正常啟動遊戲，進入基地，按 **F8 → Host**。只在可信任的區網開房，120 秒內同網段第一位玩家可加入，沒有密碼。
+3. 按 **Close LAN** 可停止等待。F8 只會隱藏面板。
 
-## 還原
-關閉遊戲，再按安裝步驟執行一次，出現 Already installed 時輸入 RESTORE 並按 Enter。
-原始檔在遊戲資料夾 LAN-Backup-27486982\original.bin。若 Steam 已更新，請勿用舊備份覆寫新版，可使用 Steam 驗證檔案完整性。
-本工具附上 C# 原始碼及 Mono.Cecil 授權。
+## 朋友
 
+1. 登入 Steam，關閉遊戲，執行 `Join.exe`。若找不到遊戲，選取原版 `Cinderia.exe`。保留啟動視窗並預留約 2 GB 暫存空間。
+2. 進入基地按 **F8**。房主開放後，點選清單中的房間，核對 IP 和連接埠，再按 **Join**。
+3. 正常退出遊戲後會清除暫時副本。朋友版使用原有帳號與存檔，原遊戲檔案不會被改寫。已安裝房主版 v2 的朋友可以直接在遊戲內加入。
 
-### ZIP SHA-256
+## 找不到房間時
 
-`a0f0bebe1f64b31790a9228cd7f9117f163058f7ca11a1a61516c6838afd5c7d`
+- 確認雙方在同一個有預設閘道的私有 IPv4 網段，且房主仍在倒數。搜尋使用 UDP `39782`，訪客 Wi-Fi 或裝置隔離可能阻擋廣播。
+- 手動填房主面板的 **Local IP** 和 **Host UDP**，使用畫面上的實際數字，未必是 `7777`。注音輸入法若攔截數字，可切換英文或貼上。
+- 遊戲連線走區網，仍保留 Steam 啟動與授權。已在房主端測試輸入、開關房間，並完成本機 UDP 搜尋模擬。尚未驗證兩台實機的角色同步。
+
+## 還原與校驗
+
+關閉遊戲後再次執行房主版 `LAN.exe`，指定原資料夾並依提示輸入 `RESTORE`。Steam 更新後請勿用舊備份覆寫新版。
+
+| 檔案 | SHA-256 |
+| --- | --- |
+| Cinderia-Guest-v2.zip | `a639daaeafdb148acf436991103d6347e6ee1de21e886b0f0d2afb7fd3e811b3` |
+| Cinderia-Host-v2.zip | `b58446a9c2e88b0b8578c523ed710a0476f1630d017597abbe09f05e1fa0f90e` |
+
+[Mono.Cecil 第三方授權](Cecil-LICENSE.txt)

@@ -21,6 +21,15 @@ var back=Path.Combine(path,"LAN-Backup-27486982");var bak=Path.Combine(back,"ori
 var source=Path.Combine(dir,"CinderiaDirect.dll");
 var tmp=dll+".direct-"+Guid.NewGuid().ToString("N");
 if(File.Exists(record)&&File.ReadAllText(record)==H(dll)){
+if(H(bak)==hash && H(dll)=="6c4ba4114f871ff1f10c29a740f97758c11a1d49b78c2aac8bb5f18fae14d2c4" &&
+File.Exists(ext)&&H(ext)=="039421c692e59e3a56c430ede7d264ea74072196851ffc54a46e5c33f174d465" && H(ext)!=H(source) &&
+(args.Length==1||args[1]=="update")){
+var old=Path.Combine(back,"direct-v1.bin");
+if(!File.Exists(old))File.Copy(ext,old);
+if(H(old)!=H(ext))throw new Exception("Backup mismatch");
+File.Copy(source,tmp);File.Replace(tmp,ext,null);
+Console.WriteLine("Updated "+H(ext));return 0;
+}
 if(args.Length<2){Console.WriteLine("Already installed. Type RESTORE to uninstall.");if(Console.ReadLine()!="RESTORE")return 0;}
 else if(args[1]!="restore")return 0;
 if(H(bak)!=hash)throw new Exception("Backup mismatch");

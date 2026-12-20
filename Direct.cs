@@ -68,46 +68,69 @@ public static class CinderiaDirect {
  }finally{kcp2k.KcpServer.LoopbackOnly=old;}
  }
  public static void Tick(){
+ if(open && bound!=null && NetworkServer.active)Discovery.Poll(true,bound.Port);
+ else if(!visible || !NetworkServer.active || NetworkServer.connections.Count!=1)Discovery.Close();
  if(bound==null)return;
  if(!NetworkServer.active||!bound.ServerActive()){bound=null;open=false;return;}
  if(open&&Remaining()==0){open=false;message="LAN closed";}
  if(!open&&NetworkServer.connections.Count==1)Bind(bound,false);
  }
- public static void Reset(){visible=open=false;next=null;message="";bound=null;}
+ static int page;
+ public static void Reset(){Discovery.Close();page=0;visible=open=false;next=null;message="";bound=null;}
+ static bool Hybrid(NetworkManager nm){
+ object tr=nm.transport;
+ if(tr!=null && tr.GetType().Name=="HadesBadNetworkTransport"){
+ var prop=tr.GetType().GetProperty("WrappedTransport",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.Public|System.Reflection.BindingFlags.NonPublic);
+ tr=prop==null?null:prop.GetValue(tr,null);
+ }
+ return tr!=null && tr.GetType().Name=="HadesHybridTransport";
+ }
  public static void Draw(NetworkManager nm){
  var e=Event.current;
  if(e.type==EventType.KeyDown && e.keyCode==KeyCode.F8){
  visible=!visible;if(visible)Scan(null);e.Use();
  }
  if(!visible)return;
+ if(!open && Event.current.type==EventType.Layout && NetworkServer.active && NetworkServer.connections.Count==1)Discovery.Poll(false,0);
  GUI.depth=-9000;
- var r=new Rect((Screen.width-424)/2,(Screen.height-256)/2,424,256);
+ var r=new Rect((Screen.width-424)/2,(Screen.height-394)/2,424,394);
  GUI.BeginGroup(r);
- GUI.Box(new Rect(0,0,424,256),"CINDERIA    /    LAN DIRECT                                   F8");
+ GUI.Box(new Rect(0,0,424,394),"CINDERIA    /    LAN DIRECT                                   F8");
  if(GUI.Button(new Rect(382,4,34,22),"X"))visible=false;
  var k=nm.GetComponent<kcp2k.KcpTransport>();
  bool host=NetworkServer.active && k!=null && k.ServerActive();
  GUI.Label(new Rect(16,32,396,24),"Local IP: "+local);
  GUI.Label(new Rect(16,58,390,25),host?"Host UDP "+k.Port+"    |    Trusted LAN only":NetworkClient.isConnected?"Connected":"Waiting for local host...");
- bool can=host && NetworkServer.connections.Count==1 && local!="" && nm.transport.GetType().Name=="HadesHybridTransport";
- GUI.enabled=can;
+ bool can=host && NetworkServer.connections.Count==1 && local!="";
+ GUI.enabled=can && Hybrid(nm);
  if(open&&Remaining()==0)open=false;
  if(GUI.Button(new Rect(16,87,392,32),open?"Close LAN  ("+Remaining()+" s)":"Host  /  Allow one LAN peer for 120 s")){
  open=!open;until=unchecked(Environment.TickCount+120000);message=open?"Waiting for a player...":"LAN closed";
- if(open)Bind(k,true);
+ Discovery.Close();if(open)Bind(k,true);
  }
+ GUI.enabled=true;
  GUI.Label(new Rect(16,131,242,23),"Host IPv4");GUI.Label(new Rect(260,131,100,23),"UDP port");
  ip=GUI.TextField(new Rect(16,155,231,28),ip,15);
  port=GUI.TextField(new Rect(260,155,65,28),port,5);
+ GUI.enabled=can && !open;
  bool join=GUI.Button(new Rect(333,155,75,28),"Join");
  GUI.enabled=true;
  GUI.Label(new Rect(16,186,400,24),message);
- GUI.Label(new Rect(16,218,400,24),"Use in home base only. Both players need the mod.");
+ GUI.Label(new Rect(16,218,400,24),"Open at home base only. Use a trusted LAN.");
+ GUI.Label(new Rect(16,248,275,24),Discovery.error!=""?Discovery.error:Discovery.rooms.Count>0?"LAN rooms   /   click to fill":open?"Waiting for guests":"Looking for LAN hosts...");
+ if(page*3>=Discovery.rooms.Count)page=0;
+ if(Discovery.rooms.Count>3 && GUI.Button(new Rect(306,246,102,25),"Next page"))page=(page+1)%((Discovery.rooms.Count+2)/3);
+ for(int i=0;i<3 && page*3+i<Discovery.rooms.Count;i++){
+ var room=Discovery.rooms[page*3+i];
+ if(GUI.Button(new Rect(16,276+i*35,392,30),room.Address+"      UDP "+room.Port+"     >")){
+ ip=room.Address.ToString();port=room.Port.ToString();message="Selected. Press Join to connect.";
+ }
+ }
  GUI.EndGroup();
  if(join){
  IPAddress a;ushort v;
  if(!IPAddress.TryParse(ip.Trim(),out a)||a.ToString()!=ip.Trim()||!Scan(a)||!ushort.TryParse(port,out v)||v==0){message="Check subnet, IPv4 and port.";return;}
- open=false;next=a.ToString();nextPort=v;visible=false;message="";
+ open=false;Discovery.Close();next=a.ToString();nextPort=v;visible=false;message="";
  nm.SendMessage("切换为Client",SendMessageOptions.RequireReceiver);
  }
  }
